@@ -15,6 +15,8 @@
 
     // Type Checking & Safety
     "strict": true,
+    // Kobalte ships generated declarations that TypeScript 5.9 rejects.
+    "skipLibCheck": true,
     "types": ["vite/client"],
 
     "baseUrl": ".",
