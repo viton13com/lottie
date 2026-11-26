@@ -94,6 +94,36 @@ test("text edits write both the slot document and bound layer fallback", () => {
   assertTextIntegrity(doc, expected);
 });
 
+test("text slots read and update precomposition layer fallbacks", () => {
+  const slotId = "headline";
+  const textLayer = (sid, value) => ({ ty: 5, t: { d: { sid, k: [textKeyframe(value)] } } });
+  const rootLayer = textLayer(slotId, "");
+  const firstFallback = textLayer(slotId, "crème brûlée");
+  const secondFallback = textLayer(slotId, "café");
+  const unrelated = textLayer("caption", "unchanged");
+  const doc = {
+    layers: [{ ty: 0, refId: "card" }],
+    assets: [
+      { id: "illustration", p: "cover.png" },
+      { id: "card", layers: [firstFallback, unrelated, { ty: 0, refId: "title" }] },
+      { id: "title", layers: [secondFallback] },
+    ],
+  };
+
+  assert.equal(readTextSlotValue(doc, slotId), "crème brûlée");
+
+  doc.layers.push(rootLayer);
+  assert.equal(readTextSlotValue(doc, slotId), "");
+
+  const updated = "été → 完成 ✓";
+  applySlotValues(doc, [{ id: slotId, type: "text", value: updated }]);
+
+  for (const layer of [rootLayer, firstFallback, secondFallback]) {
+    assert.equal(layer.t.d.k[0].s.t, updated);
+  }
+  assert.equal(unrelated.t.d.k[0].s.t, "unchanged");
+});
+
 test("keyframed text slots must be a:1 or Skottie renders them blank", () => {
   // The canonical fixture must model the render-safe shape.
   assert.deepEqual(textSlotsMissingAnimatedFlag(makeDoc()), []);

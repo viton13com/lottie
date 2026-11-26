@@ -2,15 +2,17 @@ import type { AnimationSlot } from "@/types";
 
 type TextDocument = { t?: string; s?: number };
 type TextKeyframe = { s?: TextDocument };
+type LottieLayer = {
+  ty?: number;
+  nm?: string;
+  t?: { d?: { sid?: string; k?: unknown } };
+};
 
 export type LottieDoc = {
   nm?: unknown;
   slots?: Record<string, { p?: { k?: unknown; p?: { t?: string } } }>;
-  layers?: Array<{
-    ty?: number;
-    nm?: string;
-    t?: { d?: { sid?: string; k?: unknown } };
-  }>;
+  layers?: LottieLayer[];
+  assets?: Array<{ id?: string; layers?: LottieLayer[] }>;
 };
 
 function textDocument(k: unknown): TextDocument | undefined {
@@ -19,8 +21,10 @@ function textDocument(k: unknown): TextDocument | undefined {
   return first?.s;
 }
 
-function boundTextLayers(doc: LottieDoc, slotId: string): NonNullable<LottieDoc["layers"]> {
-  return (doc.layers ?? []).filter((layer) => layer.ty === 5 && layer.t?.d?.sid === slotId);
+function boundTextLayers(doc: LottieDoc, slotId: string): LottieLayer[] {
+  // Precompositions store their layers in the asset table, even when referenced by other precompositions.
+  const layers = [...(doc.layers ?? []), ...(doc.assets ?? []).flatMap((asset) => asset.layers ?? [])];
+  return layers.filter((layer) => layer.ty === 5 && layer.t?.d?.sid === slotId);
 }
 
 export function readTextSlotValue(doc: LottieDoc | null | undefined, slotId: string): string | undefined {
@@ -51,7 +55,7 @@ export function writeTextSlotValue(doc: LottieDoc, slotId: string, text: string)
 /**
  * Patch a Lottie document's slot definitions with the given slot values.
  * Mutates `doc` in place. Scalar/color/vec2 values live on `slots[id].p.k`;
- * text is written to the slot document and its bound layer fallback.
+ * text is written to the slot document and its bound layer fallbacks.
  */
 export function applySlotValues(doc: LottieDoc, slots: AnimationSlot[]): void {
   for (const slot of slots) {

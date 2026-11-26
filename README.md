@@ -1,6 +1,10 @@
 <p align="center">
-  <img src="assets/header.gif" alt="Text to Lottie" width="100%" />
+  <img src=".github/viton13-cover.webp" alt="VITON¹³ cover for Text to Lottie" width="100%" />
 </p>
+
+This VITON¹³ fork of [Diffusion Studio’s Text to Lottie](https://github.com/diffusionstudio/lottie) preserves text slot edits in nested precompositions. The player reads and updates bound text layers in precomposition assets, including Unicode text. The project retains its original [MIT license](LICENSE).
+
+The bundled [Inter](src/assets/fonts/Inter-OFL.txt) and [JetBrains Mono](src/assets/fonts/JetBrainsMono-OFL.txt) fonts use the SIL Open Font License 1.1.
 
 [![](https://img.shields.io/discord/1115673443141156924?style=flat&logo=discord&logoColor=white&color=5865F2)](https://discord.com/invite/zPQJrNGuFB)
 [![](https://img.shields.io/badge/Follow%20for-Updates-black?logo=x&logoColor=white)](https://x.com/diffusionhq)
@@ -23,6 +27,17 @@
 </table>
 
 ## Quick Start 
+
+To run the player from this checkout with Node.js 24:
+
+```bash
+npm install --ignore-scripts
+node scripts/copy-canvaskit.mjs
+npm run dev
+```
+
+Run `npm run check:text-slots` to check text slot reads and saves.
+
 Install the skill:
 ```bash
 npx skills add diffusionstudio/lottie
