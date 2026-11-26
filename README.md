@@ -4,6 +4,8 @@
 
 This VITON¹³ fork of [Diffusion Studio’s Text to Lottie](https://github.com/diffusionstudio/lottie) preserves text slot edits in nested precompositions. The player reads and updates bound text layers in precomposition assets, including Unicode text. The project retains its original [MIT license](LICENSE).
 
+Reads prefer the slot definition, then root layers, then precomposition layers in asset order. Editing updates the first text keyframe of each matching layer and preserves later keyframes.
+
 The bundled [Inter](src/assets/fonts/Inter-OFL.txt) and [JetBrains Mono](src/assets/fonts/JetBrainsMono-OFL.txt) fonts use the SIL Open Font License 1.1.
 
 [![](https://img.shields.io/discord/1115673443141156924?style=flat&logo=discord&logoColor=white&color=5865F2)](https://discord.com/invite/zPQJrNGuFB)

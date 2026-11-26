@@ -96,15 +96,17 @@ test("text edits write both the slot document and bound layer fallback", () => {
 
 test("text slots read and update precomposition layer fallbacks", () => {
   const slotId = "headline";
-  const textLayer = (sid, value) => ({ ty: 5, t: { d: { sid, k: [textKeyframe(value)] } } });
+  const textLayer = (sid, value) => ({ ty: 5, nm: "Title", t: { d: { sid, k: [textKeyframe(value)] } } });
   const rootLayer = textLayer(slotId, "");
   const firstFallback = textLayer(slotId, "crème brûlée");
   const secondFallback = textLayer(slotId, "café");
+  secondFallback.t.d.k.push({ ...textKeyframe("later title"), t: 10 });
   const unrelated = textLayer("caption", "unchanged");
   const doc = {
     layers: [{ ty: 0, refId: "card" }],
     assets: [
       { id: "illustration", p: "cover.png" },
+      { id: "invalid-precomp", layers: {} },
       { id: "card", layers: [firstFallback, unrelated, { ty: 0, refId: "title" }] },
       { id: "title", layers: [secondFallback] },
     ],
@@ -115,12 +117,17 @@ test("text slots read and update precomposition layer fallbacks", () => {
   doc.layers.push(rootLayer);
   assert.equal(readTextSlotValue(doc, slotId), "");
 
+  doc.slots = { [slotId]: { p: { a: 1, k: [textKeyframe("slot title")] } } };
+  assert.equal(readTextSlotValue(doc, slotId), "slot title");
+
   const updated = "été → 完成 ✓";
   applySlotValues(doc, [{ id: slotId, type: "text", value: updated }]);
 
+  assert.equal(doc.slots[slotId].p.k[0].s.t, updated);
   for (const layer of [rootLayer, firstFallback, secondFallback]) {
     assert.equal(layer.t.d.k[0].s.t, updated);
   }
+  assert.equal(secondFallback.t.d.k[1].s.t, "later title");
   assert.equal(unrelated.t.d.k[0].s.t, "unchanged");
 });
 

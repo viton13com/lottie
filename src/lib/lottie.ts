@@ -23,7 +23,8 @@ function textDocument(k: unknown): TextDocument | undefined {
 
 function boundTextLayers(doc: LottieDoc, slotId: string): LottieLayer[] {
   // Precompositions store their layers in the asset table, even when referenced by other precompositions.
-  const layers = [...(doc.layers ?? []), ...(doc.assets ?? []).flatMap((asset) => asset.layers ?? [])];
+  const assetLayers = (doc.assets ?? []).flatMap((asset) => Array.isArray(asset?.layers) ? asset.layers : []);
+  const layers = [...(doc.layers ?? []), ...assetLayers];
   return layers.filter((layer) => layer.ty === 5 && layer.t?.d?.sid === slotId);
 }
 
